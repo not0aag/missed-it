@@ -12,5 +12,6 @@ pub mod delay;
 pub mod gtfs;
 pub mod report;
 pub mod sim;
+pub mod survey;
 pub mod svg;
 pub mod timetable;
