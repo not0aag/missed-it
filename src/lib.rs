@@ -8,3 +8,4 @@
 
 pub mod date;
 pub mod gtfs;
+pub mod timetable;
