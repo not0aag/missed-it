@@ -10,5 +10,7 @@ pub mod csa;
 pub mod date;
 pub mod delay;
 pub mod gtfs;
+pub mod report;
 pub mod sim;
+pub mod svg;
 pub mod timetable;
