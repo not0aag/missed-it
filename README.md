@@ -1,25 +1,53 @@
-# missed-it
+<p align="center">
+  <img src="docs/img/banner.png" alt="missed it: trip planners assume the bus is on time, this one rides your plan 2,000 times" width="100%">
+</p>
+
+<p align="center">
+  <a href="https://github.com/not0aag/missed-it/actions/workflows/ci.yml"><img src="https://github.com/not0aag/missed-it/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <img src="https://img.shields.io/badge/rust-1.85%2B-orange" alt="Rust 1.85 or newer">
+  <img src="https://img.shields.io/badge/unsafe-forbidden-success" alt="unsafe forbidden">
+  <img src="https://img.shields.io/badge/license-MIT%20or%20Apache--2.0-blue" alt="MIT or Apache-2.0">
+</p>
+
+<p align="center"><img src="docs/img/numbers.svg" alt="60% of runs make a 1.6 minute change; 52% of changes with under a minute to spare are made; 2.7 minutes earlier nine times in ten when a buffer wins; 88 microseconds to route from one stop to every other" width="100%"></p>
 
 A trip planner tells you to get off one bus at 10:16 and catch another at
 10:17. That plan is only as good as the first bus being on time, and the
 planner never says how often that happens.
 
-`missed-it` routes over a GTFS feed with the Connection Scan Algorithm, then
-rides each plan a few thousand times through simulated bus delays. When the
-rider misses a connection, they do what a rider without live arrival data
-would do: they look at the printed schedule and take the next thing that gets
-them there. What comes out is a distribution of arrival times for each plan,
-the share of runs in which each change was made, and a ranking by the time you
-would arrive nine times out of ten rather than by the time on paper.
+`missed-it` finds routes in a real bus network's published timetable, then
+rides each plan a few thousand times through simulated delays. When the
+rider misses a connection, they do what someone without live arrival data
+would do: look at the printed schedule and take the next thing that gets
+them there. Plans are ranked by when you would arrive nine times out of ten,
+not by the time on paper.
 
-The delays are simulated, not observed. The section on the delay model says
-how they are set and what they were checked against.
+The delays are simulated, not observed. [The delay model](#the-delay-model)
+says how they are set and what they were checked against.
 
-## An example
+## Two plans that look the same
 
-Chattanooga, a Monday in December, from Martin Luther King Blvd at Palmetto
-St to Dodson Ave at Bragg St, leaving at 10:00. Two plans, each with one
-change, arrive at the same minute on paper:
+Chattanooga, a Monday in December, leaving Martin Luther King Blvd at 10:00
+for Dodson Ave and Bragg St. A trip planner offers two ways to get there.
+Both have one change and both arrive at 10:44:
+
+<p align="center"><img src="docs/img/map.png" alt="Map of Chattanooga's bus network with the two plans drawn on it" width="100%"></p>
+
+Both end on the same route 10 bus. The orange plan rides route 13 into
+downtown and boards it at Market & Courthouse with a minute and a half to
+spare. The blue plan takes route 4 east, walks six minutes along Willow
+Street and waits for the same bus to come out of downtown. A trip planner
+has no reason to prefer either. Here is what happens when each is ridden
+2,000 times:
+
+<p align="center"><img src="docs/img/rides.gif" alt="Animation: 2,000 simulated runs of each plan pile up at their arrival minute; the plan without a buffer sends 40% of runs to the next bus, 35 minutes later" width="100%"></p>
+
+The blue plan gets there by 10:50 nine times in ten. The orange plan does
+as well in 60% of runs, and in the other 40% the rider reaches Courthouse
+after the route 10 has left and waits 35 minutes for the next one.
+
+<details>
+<summary>The command and its full output</summary>
 
 ```console
 $ missed-it plan carta --date 2026-12-14 --from 814 --to 2225 --at 10:00 --svg chart.svg
@@ -44,63 +72,44 @@ Delays are simulated, not observed: 2000 runs, seed 1; buses leave the first sto
 With every bus's real times known in advance: median 10:47, 90% by 10:50.
 ```
 
-Both plans end on the same bus: the route 10 that starts at 10:15 at Market
-and 12th, passes Market & Courthouse at 10:17 and Willow & Oak at 10:34, and
-reaches Dodson at 10:44. The second plan rides route 13 into downtown and
-boards that bus at Courthouse with a minute and a half to spare. The first
-takes route 4 east instead, walks six minutes along Willow Street and waits
-at Willow & Oak for the same bus to come out of downtown. On paper they are
-equally good, one change and 10:44, and a trip planner has no reason to
-prefer either. Ridden 2000 times, the first change is made in practically
-every run and the second in 60%. In the other 40% the rider waits for the
-next route 10, 35 minutes behind.
-
 The last line is a rider who knows in advance when every bus will really
-run. Here they can do no better than the first plan, which is as close as
-this gets to a guarantee that the plan is the right one.
+run. They can do no better than the blue plan.
 
-`--svg` draws the arrival times. Each curve is the share of runs that had
-arrived by each time, and the triangle under the axis is the scheduled
-arrival:
+`--svg` draws the arrival times as curves, one per plan, with a triangle at
+the scheduled arrival:
 
 ![Arrival time curves for the two plans](docs/palmetto-to-dodson.svg)
 
+</details>
+
 ## How often do changes work
 
-`survey` picks random trips with at least one change, plans each one at every
-buffer, and rides them all. On the same Monday, 400 trips leaving between
-07:00 and 19:00, 1000 runs each:
+`survey` picks random trips with at least one change, plans each one with
+several buffers, and rides them all. On the same Monday, 400 trips leaving
+between 07:00 and 19:00, 1,000 runs each:
+
+<p align="center"><img src="docs/img/survey.png" alt="Bar chart: share of changes made by minutes to spare on paper, from 52% under a minute to 100% at ten minutes or more" width="100%"></p>
 
 ```console
 $ missed-it survey carta --date 2026-12-14 --trips 400 --samples 1000
 ```
 
-| slack on paper | changes | made |
-|----------------|--------:|-----:|
-| under 1 min    |      80 |  52% |
-| 1 to 2 min     |      51 |  63% |
-| 2 to 3 min     |      31 |  64% |
-| 3 to 5 min     |      63 |  75% |
-| 5 to 10 min    |      65 |  93% |
-| 10 min or more |     136 | 100% |
-
-A change with under a minute of slack on paper is a coin toss, and nearly a
-third of the changes in the fastest plans have less than two minutes. Most of
+A change with under a minute to spare is a coin toss, and nearly a third of
+the changes in the fastest plans have less than two minutes. Most of
 CARTA's routes run to and from downtown every 20 to 50 minutes, so nearly
 every trip here has one change (374 of 400; the other 26 have two), and a
 missed change usually costs the wait for the next bus on that route.
 
 The fastest plan on paper had the earliest 90th percentile arrival in 48% of
-trips. In the other 52%, a plan made with a buffer did better at the 90th
-percentile by a median of 2.7 minutes, and in the median case it arrived at
-the same time on paper. That is the example above in general form: the
-schedule often offers several equally fast ways onto the same bus, and the
-one with the most slack costs nothing.
+trips. In the other 52%, a plan made with a buffer did better by a median of
+2.7 minutes, and usually arrived at the same time on paper. That is the
+example above in general form: the schedule often offers several equally
+fast ways onto the same bus, and the one with the most slack costs nothing.
 
-With `--hindsight` the survey also rides a rider who knows every bus's real
-times. The best plan made from the schedule has a 90th percentile a median
-0.5 minutes behind theirs: picking the right plan in advance gets most of what
-live data would.
+With `--hindsight` the survey also rides someone who knows every bus's real
+times. The best plan made from the schedule lands a median 0.5 minutes
+behind them: picking the right plan in advance gets most of what live data
+would.
 
 ### How much of that is the delay model
 
@@ -120,16 +129,14 @@ run.
 
 ## The delay model
 
-Each run's lateness leaving its first stop is exponential with a mean of 90
-seconds, or the lateness of the vehicle arriving from its previous trip in
-the block, whichever is larger. From there it drifts by 1 second per
-scheduled minute and spreads like a random walk, 25 seconds per square root
-of a scheduled minute. A bus is never early leaving a timepoint: it holds
-until the scheduled time, which is what timepoints are for. Arrivals are not
-held, so a bus can reach a stop early.
-
-`missed-it model` shows what the model says about every timepoint
+Every bus leaves its first stop a little late, more often a little than a
+lot, and drifts further behind as it goes. A bus that reaches a timepoint
+early waits there until its scheduled time, which is what timepoints are
+for. A bus that runs several trips in a row carries its lateness from one
+trip into the next. Here is what that gives across every timepoint
 departure in the day:
+
+<p align="center"><img src="docs/img/lateness.png" alt="Histogram of how late buses leave timepoints in the model: 82% between one minute early and five minutes late, with a long tail" width="100%"></p>
 
 ```console
 $ missed-it model carta --date 2026-12-14 --samples 200
@@ -154,14 +161,42 @@ standard. CARTA's own
 found 59% of fixed-route riders agreeing that buses are generally on time,
 which is consistent with that range and not a measurement of it.
 
-What the model leaves out is what makes real delays hard: a bad day is bad
-for every route at once, traffic in one corridor hits every bus that uses it,
-and buses bunch. Here each run's delays are independent of every other run's
-except through the block. Two buses that are late together make a change
-easier, and a bus bunched behind the one you missed makes a miss cheaper, so
-if anything this makes tight changes look worse than they are.
-`--first-delay`, `--drift`, `--spread` and `--scale` change the parameters,
-and anyone with vehicle location data for a network could fit them properly.
+The model leaves out what makes real delays hard: a bad day is bad for every
+route at once, traffic in one corridor hits every bus that uses it, and
+buses bunch. Two buses that are late together make a change easier, and a
+bus bunched behind the one you missed makes a miss cheaper, so if anything
+this makes tight changes look worse than they are. `--first-delay`,
+`--drift`, `--spread` and `--scale` change the parameters, and anyone with
+vehicle location data for a network could fit them properly. The exact
+definitions are in [docs/DESIGN.md](docs/DESIGN.md#the-delay-model).
+
+## How it works
+
+<p align="center"><img src="docs/img/pipeline.svg" alt="Pipeline: GTFS feed, timetable, route, delays, ride, rank" width="100%"></p>
+
+The feed is read into flat arrays, with every stop time of the day in one
+vector. A service day becomes 39,104 elementary connections, each one bus
+going from one stop to the next, sorted by departure time.
+
+The router is the Connection Scan Algorithm from Dibbelt, Pajor, Strasser and
+Wagner, ["Connection Scan Algorithm"](https://arxiv.org/abs/1703.05997)
+(ACM Journal of Experimental Algorithmics, 2018). It is one pass over that
+sorted list, and it finds the earliest arrival at every stop in under a
+tenth of a millisecond. Two things make the plans sensible rather than just
+fast. With buses every half hour there are usually several ways to make the
+same arrival, so a second pass counts buses and keeps the plan with the
+fewest. And CARTA's feed says which trips the same vehicle runs back to back,
+so a rider who can stay in their seat while route 13 turns around downtown
+is not counted as changing.
+
+Each plan is then ridden through each simulated day. Every bus gets its real
+times from the delay model, keyed by the seed, the day and the bus, so every
+plan meets exactly the same delays and the answer is the same on one thread
+or sixteen. A missed bus is crossed off for the rest of that day and the
+rider replans from where they stand using only the printed timetable.
+
+[docs/DESIGN.md](docs/DESIGN.md) goes through each step in detail, and
+[docs/adr](docs/adr) has the decisions that could have gone the other way.
 
 ## Usage
 
@@ -192,56 +227,6 @@ $ mkdir carta && unzip carta-gtfs/gtfs_current.zip -d carta
 
 Build it with `cargo build --release`; the binary is
 `target/release/missed-it`. Rust 1.85 or newer.
-
-## How it works
-
-The feed is read into flat arrays: stops, trips, and every stop time in one
-vector with each trip owning a range of it. Stop times without a time are
-interpolated by position between the timed stops around them. A service day
-is built from the trips that run that day, the day before (for trips that run
-past midnight, which GTFS writes as 25:10:00) and the day after, turned into
-39,104 elementary connections for CARTA's Monday and sorted by departure.
-
-The router is the Connection Scan Algorithm from Dibbelt, Pajor, Strasser and
-Wagner, ["Connection Scan Algorithm"](https://arxiv.org/abs/1703.05997)
-(ACM Journal of Experimental Algorithmics, 2018): one pass over the
-sorted connections, keeping an earliest arrival per stop and a flag per trip.
-It keeps three labels per stop instead of one, because walking and change
-buffers interact: arriving on foot from the origin, arriving by bus, and
-arriving by bus then walking. The buffer applies only after a bus, and a walk
-is never followed by another walk, so the footpaths do not need to be
-transitively closed.
-
-That pass gives the earliest arrival but not a sensible plan. With buses
-every half hour there are usually several ways to make the same arrival, and
-the scan settles on whichever boards a bus first, which can mean riding
-another bus out to meet the one you could have waited for. So the router
-scans again in rounds, one per bus boarded, stops at the first round that
-makes the earliest arrival, and unwinds that round's labels. Where the
-rider could get on the last bus at several stops from the same earlier bus,
-it picks the last of them.
-
-Vehicles that run several trips in a row matter too. CARTA's feed gives each
-trip a `block_id`, and when one trip ends where the next trip of its block
-starts, the rider can stay in their seat: route 13's bus out to State Line
-comes back into downtown as the next route 13. The router treats that as no
-change, the simulation can never miss it, and the second trip starts with
-the first trip's lateness.
-
-A plan is then ridden through each sample. Every run in the sample gets
-realized times from the delay model, keyed by the seed, the sample and the
-run, so a sample is the same whichever thread computes it and every plan for
-one query is ridden through the same delays. A missed bus is banned for the
-rest of that sample and the rider replans from where they are with the
-scheduled timetable. Plans that come out with identical arrivals in every
-sample are merged, and the rest are ranked by 90th percentile arrival, then
-median, then scheduled time.
-
-The hindsight rider builds a timetable from one sample's realized times and
-routes on it with no buffer.
-
-[docs/DESIGN.md](docs/DESIGN.md) has more on each of these, and
-[docs/adr](docs/adr) has the decisions that could have gone the other way.
 
 ## Testing
 
@@ -278,6 +263,19 @@ the median of three runs of `cargo run --release --example speed -- carta 2026-1
 The survey above (400 trips, up to seven buffers each, 1000 runs per plan)
 takes 10 s of wall time on 4 threads, and 2 minutes with `--hindsight`, which
 builds and sorts a fresh timetable for every run.
+
+## The pictures
+
+Every picture above is drawn from this repository's output. The
+`readme_data` example runs the same commands as the README with the same
+seed and writes CSV files, and a Python script (Pillow) draws them:
+
+```console
+$ cargo run --release --example readme_data -- carta 2026-12-14 data
+$ python scripts/readme_images.py data carta docs/img
+```
+
+The map's grey network is CARTA's own `shapes.txt`.
 
 ## License
 

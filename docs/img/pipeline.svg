@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="250" viewBox="0 0 1280 250">
+<defs><marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#9a9ca3"/></marker></defs>
+<rect width="1280" height="250" rx="10" fill="#202126"/>
+<g font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" fill="#e6e6e6" text-anchor="middle">
+<text x="640" y="36" font-size="15" fill="#9a9ca3">riding the two plans on the map 2,000 times each takes 24 ms</text>
+<rect x="10" y="66" width="180" height="150" rx="8" fill="#2a2b31" stroke="#3a3c43"/>
+<text x="100" y="100" font-size="17" font-weight="600">GTFS feed</text>
+<text x="100" y="134" font-size="13" fill="#9a9ca3">stops, trips and</text>
+<text x="100" y="154" font-size="13" fill="#9a9ca3">117,713 stop times</text>
+<text x="100" y="174" font-size="13" fill="#9a9ca3">into flat arrays</text>
+<rect x="226" y="66" width="180" height="150" rx="8" fill="#2a2b31" stroke="#3a3c43"/>
+<text x="316" y="100" font-size="17" font-weight="600">Timetable</text>
+<text x="316" y="134" font-size="13" fill="#9a9ca3">one day, as 39,104</text>
+<text x="316" y="154" font-size="13" fill="#9a9ca3">connections sorted</text>
+<text x="316" y="174" font-size="13" fill="#9a9ca3">by departure</text>
+<line x1="194" y1="141" x2="222" y2="141" stroke="#9a9ca3" stroke-width="1.5" marker-end="url(#head)"/>
+<rect x="442" y="66" width="180" height="150" rx="8" fill="#2a2b31" stroke="#e69f00"/>
+<text x="532" y="100" font-size="17" font-weight="600">Route</text>
+<text x="532" y="134" font-size="13" fill="#9a9ca3">Connection Scan,</text>
+<text x="532" y="154" font-size="13" fill="#9a9ca3">fewest buses, for</text>
+<text x="532" y="174" font-size="13" fill="#9a9ca3">each buffer</text>
+<line x1="410" y1="141" x2="438" y2="141" stroke="#9a9ca3" stroke-width="1.5" marker-end="url(#head)"/>
+<rect x="658" y="66" width="180" height="150" rx="8" fill="#2a2b31" stroke="#3a3c43"/>
+<text x="748" y="100" font-size="17" font-weight="600">Delays</text>
+<text x="748" y="134" font-size="13" fill="#9a9ca3">every bus's real times</text>
+<text x="748" y="154" font-size="13" fill="#9a9ca3">drawn from a seed,</text>
+<text x="748" y="174" font-size="13" fill="#9a9ca3">2,000 times over</text>
+<line x1="626" y1="141" x2="654" y2="141" stroke="#9a9ca3" stroke-width="1.5" marker-end="url(#head)"/>
+<rect x="874" y="66" width="180" height="150" rx="8" fill="#2a2b31" stroke="#e69f00"/>
+<text x="964" y="100" font-size="17" font-weight="600">Ride</text>
+<text x="964" y="134" font-size="13" fill="#9a9ca3">follow the plan; on a</text>
+<text x="964" y="154" font-size="13" fill="#9a9ca3">miss, replan from the</text>
+<text x="964" y="174" font-size="13" fill="#9a9ca3">printed schedule</text>
+<line x1="842" y1="141" x2="870" y2="141" stroke="#9a9ca3" stroke-width="1.5" marker-end="url(#head)"/>
+<rect x="1090" y="66" width="180" height="150" rx="8" fill="#2a2b31" stroke="#3a3c43"/>
+<text x="1180" y="100" font-size="17" font-weight="600">Rank</text>
+<text x="1180" y="134" font-size="13" fill="#9a9ca3">by the time you</text>
+<text x="1180" y="154" font-size="13" fill="#9a9ca3">arrive nine times</text>
+<text x="1180" y="174" font-size="13" fill="#9a9ca3">out of ten</text>
+<line x1="1058" y1="141" x2="1086" y2="141" stroke="#9a9ca3" stroke-width="1.5" marker-end="url(#head)"/>
+</g></svg>
