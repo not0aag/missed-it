@@ -6,6 +6,7 @@
 //! missed. What comes out is a distribution of arrival times instead of a single number, and a way
 //! to compare a fast plan with a tight change against a slower one that almost always works.
 
+pub mod csa;
 pub mod date;
 pub mod gtfs;
 pub mod timetable;
