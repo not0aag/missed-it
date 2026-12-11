@@ -1,0 +1,26 @@
+[package]
+name = "missed-it"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+description = "How likely is that bus connection, really? Connection Scan routing over GTFS plus a Monte Carlo rider who misses transfers."
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/not0aag/missed-it"
+readme = "README.md"
+keywords = ["gtfs", "transit", "routing", "monte-carlo", "csa"]
+categories = ["command-line-utilities", "science"]
+publish = false
+
+[dependencies]
+csv = "1.3"
+
+[profile.release]
+debug = 1
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+
+[lints.clippy]
+unwrap_used = "warn"
+expect_used = "warn"
