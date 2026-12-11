@@ -1,0 +1,8 @@
+﻿stop_id,stop_code,stop_name,stop_lat,stop_lon,location_type
+A,101,Depot,35.0000,-85.3000,
+B,102,Market & 1st,35.0100,-85.3000,
+C,103,Main Square north side,35.0200,-85.3000,0
+D,104,Main Square south side,35.0191,-85.3000,0
+E,105,Hospital,35.0300,-85.2900,
+F,106,University,35.0200,-85.3200,
+S,,Main Square,35.0195,-85.3000,1

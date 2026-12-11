@@ -1,0 +1,6 @@
+route_id,service_id,trip_id,trip_headsign,block_id
+1,WK,t1,Main Square,b1
+3,WK,t5,University,b1
+2,WK,t2,Hospital,b2
+2,WK,t3,Hospital,b3
+1,WK,t9,Main Square,b9
