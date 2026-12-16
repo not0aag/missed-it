@@ -11,6 +11,8 @@
 
 <p align="center"><img src="docs/img/numbers.svg" alt="60% of runs make a 1.6 minute change; 52% of changes with under a minute to spare are made; 2.7 minutes earlier nine times in ten when a buffer wins; 88 microseconds to route from one stop to every other" width="100%"></p>
 
+<p align="center"><b><a href="https://not0aag.github.io/try/missed-it">Try it in your browser</a></b>: plan a trip on CARTA's timetable and ride it 2,000 times, with the router compiled to WebAssembly.</p>
+
 A trip planner tells you to get off one bus at 10:16 and catch another at
 10:17. That plan is only as good as the first bus being on time, and the
 planner never says how often that happens.
